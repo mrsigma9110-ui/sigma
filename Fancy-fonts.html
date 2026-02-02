@@ -1,0 +1,207 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="utf-8"/>
+    <meta name="viewport" content="width=device-width, initial-scale=1"/>
+    <title>Fancy Font Generator | SIGMA TECH </title>
+    
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;800&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            --glass: rgba(255, 255, 255, 0.08);
+            --glass-border: rgba(255, 255, 255, 0.12);
+            --accent: #00ffd5;
+        }
+
+        body {
+            background: #000;
+            background: radial-gradient(circle at center, #1a1a2e 0%, #000000 100%);
+            color: white;
+            font-family: 'Poppins', sans-serif;
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+        }
+
+        .title-container { text-align: center; margin-bottom: 30px; }
+        
+        .main-title {
+            font-size: 3rem;
+            font-weight: 800;
+            text-transform: uppercase;
+            letter-spacing: -1px;
+            background: linear-gradient(90deg, #ff0000, #ff7300, #fffb00, #48ff00, #00ffd5, #002bff, #7a00ff, #ff00c8, #ff0000);
+            background-size: 200% auto;
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            animation: moveGradient 4s linear infinite;
+        }
+
+        @keyframes moveGradient { to { background-position: 200% center; } }
+
+        .container {
+            width: 100%;
+            max-width: 650px;
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 30px;
+            padding: 20px;
+        }
+
+        textarea {
+            width: 100%;
+            background: rgba(255,255,255,0.05);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            color: #fff;
+            padding: 20px;
+            font-size: 1.1rem;
+            outline: none;
+            margin-bottom: 20px;
+            resize: none;
+            box-sizing: border-box;
+        }
+
+        .output-box { max-height: 600px; overflow-y: auto; }
+
+        .font-row {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid var(--glass-border);
+            border-radius: 15px;
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+        }
+
+        .font-row input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: #eee;
+            padding: 15px;
+            font-size: 1rem;
+            outline: none;
+        }
+
+        .copy-btn {
+            background: transparent;
+            border: none;
+            color: var(--accent);
+            padding: 0 20px;
+            font-weight: 600;
+            cursor: pointer;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="title-container">
+        <h1 class="main-title">Fancy Fonts</h1>
+        <span style="font-size:0.65rem; letter-spacing:3px; color:rgba(255,255,255,0.6);">POWERD BY SIGMA TECH</span>
+    </div>
+
+    <div class="container">
+        <textarea id="userInput" rows="2" placeholder="Type here...">SIGMA TECH</textarea>
+        <div id="outputList" class="output-box"></div>
+    </div>
+
+<script>
+    const input = document.getElementById('userInput');
+    const outputList = document.getElementById('outputList');
+
+    // 1. Full Character Maps
+    const maps = {
+        fraktur: "𝔞𝔟𝔠𝔡𝔢𝔣𝔤𝔥𝔦𝔧𝔨𝔩𝔪𝔫𝔬𝔭𝔮𝔯𝔰𝔱𝔲𝔳𝔴𝔵𝔶𝔷𝔄𝔅ℭ𝔇𝔈𝔉𝔊ℌℑ𝔍𝔎𝔏𝔐𝔑𝔒𝔓𝔔ℜ𝔖𝔗𝔘𝔙𝔚𝔛𝔜ℨ",
+        boldFraktur: "𝖆𝖇𝖈𝖉𝖊𝖋𝖌𝖍𝖎𝖏𝖐𝖑𝖒𝖓𝖔𝖕𝖖𝖗𝖘𝖙𝖚𝖛𝖜𝖝𝖞𝖟𝕬𝕭𝕮𝕯𝕰𝕱𝕲𝕳𝕴𝕵𝕶𝕷𝕸𝕹𝕺𝕻𝕼𝕽𝕾𝕿𝖀𝖁𝖂𝖃𝖄𝖅",
+        cursive: "𝓪𝓫𝓬𝓭𝓮𝓯𝓰𝓱𝓲𝓳𝓴𝓵𝓶𝓷𝓸𝓹𝓺𝓻𝓼𝓽𝓾𝓿𝔀𝔁𝔂𝔃𝓐𝓑𝓒𝓓𝓔𝓕𝓖𝓗𝓘𝓙𝓚𝓛𝓜𝓝𝓞𝓟𝓠𝓡𝓢𝓣𝓤𝓥𝓦𝓧𝓨𝓩",
+        script: "𝒶𝒷𝒸𝒹𝑒𝒻𝑔𝒽𝒾𝒿𝓀𝓁𝓂𝓃𝑜𝓅𝓆𝓇𝓈𝓉𝓊𝓋𝓌𝓍𝓎𝓏𝒜𝐵𝒞𝒟𝐸𝒻𝒢𝐻𝐼𝒥𝒦𝐿𝑀𝒩𝒪𝒫𝒬𝑅𝒮𝒯𝒰𝒱𝒲𝒳𝒴𝒵",
+        doubleStruck: "𝕒𝕓𝕔𝕕𝕖𝕗𝕘𝕙𝕚𝕛𝕜𝕝𝕞𝕟𝕠𝕡𝕢𝕣𝕤𝕥𝕦𝕧𝕨𝕩𝕶𝕫𝔸𝔹ℂ𝔻𝔼𝔽𝔾ℍ𝕀𝕁𝕂𝕃𝕄ℕ𝕆ℙℚℝ𝕊𝕋𝕌𝕍𝕎𝕏𝕐ℤ",
+        fullWidth: "ａｂｃｄｅｆｇｈｉｊｋｌｍｎｏｐｑｒｓｔｕｖｗｘｙｚＡＢＣＤＥＦＧＨＩＪＫＬＭＮＯＰＱＲＳＴＵＶＷＸＹＺ",
+        smallCaps: "ᴀʙᴄᴅᴇғɢʜɪᴊᴋʟᴍɴᴏᴘǫʀsᴛᴜᴠᴡxʏᴢᴀʙᴄᴅᴇғɢʜɪᴊᴋʟᴍɴᴏᴘǫʀsᴛᴜᴠᴡxʏᴢ",
+        mono: "𝚊𝚋𝚌𝚍𝚎𝚏𝚐𝚑𝚒𝚓𝚔𝚕𝚖𝚗𝚘𝚙𝚚𝚛𝚜𝚝𝚞𝚟𝚠𝚡𝚢𝚣𝙰𝙱𝙲𝙳𝙴𝙵𝙶𝙷𝙸𝙹𝙺𝙻𝙼𝙽𝙾𝙿𝚀𝚁𝚂𝚃𝚄𝚅𝚆𝚇𝚈𝚉",
+        boldSerif: "𝐚𝐛𝐜𝐝𝐞𝐟𝐠𝐡𝐢𝐣𝐤𝐥𝐦𝐧𝐨𝐩𝐪𝐫𝐬𝐭𝐮𝐯𝐰𝐱𝐲𝐳𝐀𝐁𝐂𝐃𝐄𝐅𝐆𝐇𝐈𝐉𝐊𝐋𝐌𝐍𝐎𝐏Ｑ𝐑𝐒𝐓𝐔𝐕𝐖𝐗ＹＺ",
+        boldItalicSans: "𝙖𝙗𝙘𝙙𝙚𝙛𝙜𝙝𝙞𝙟𝙠𝙡𝙢𝙣𝙤𝙥𝙦𝙧𝙨𝙩𝙪𝙫𝙬𝙭𝙮𝙯𝘼𝘽𝘾𝘿𝙀𝙁𝙂𝙃𝙄𝙅𝙆𝙇𝙈𝙉𝙊𝙋𝙌𝙍𝙎𝙏𝙐𝙑𝙒𝙓𝙔𝙕",
+        italicSans: "𝘢𝘣𝘤𝘥𝘦𝘧𝘨𝘩𝘪𝘫𝘬𝘭𝘮𝘯𝘰𝘱𝘲𝘳𝘴𝘵𝘶𝘷𝘸𝘹𝘺𝘻𝘈𝘉𝘊𝘋𝘌𝘍𝘎𝘏𝘐𝘑𝘒𝘓𝘔𝘕𝘖𝘗𝘘𝘙𝘚𝘛𝘜𝘝𝘞𝘟𝘠𝘡",
+        boldSans: "𝗮𝗯𝗰𝗱𝗲𝗳𝗴𝗵𝗶𝗷𝗸𝗹𝗺𝗻𝗼𝗽𝗾𝗿𝘀𝘁𝘂𝘃𝘄𝘿𝘆𝘇𝗔𝗕𝗖𝗗𝗘𝗙𝗚𝗛𝗜𝗝𝗞𝗟𝗠𝗡𝗢𝗣𝗤𝗥𝗦𝗧𝗨𝗩𝗪𝗫𝗬𝗭",
+        circles: "ⓐⓑⓒⓓⓔⓕⓖⓗⓘⓙⓚⓛⓜⓝⓞⓟⓠⓡⓢⓣⓤⓥⓦⓧⓨⓩⒶⒷⒸⒹⒺⒻⒼⒽⒾⒿⓀⓁⓂⓃⓄⓅⓆⓇⓈⓉⓊⓋⓌⓍⓎⓏ",
+        squares: "🄰🄱🄲🄳🄴🄵🄶🄷🄸🄹🄺🄻🄼🄽🄾🄿🅀🅁🅂🅃🅄🅅🅆🅇🅈🅉🄰🄱🄲🄳🄴🄵🄶🄷🄸🄹🄺🄻🄼🄽🄾🄿🅀🅁🅂🅃🅄🅅🅆🅇🅈🅉",
+        darkSquares: "🅰🅱🅲🅳🅴🅵🅶🅷🅸🅹🅺🅻🅼🅽🅾🅿🆀🆁🆂🆃🆄🆅🆆🆇🆈🆉🅰🅱🅲🅳🅴🅵🅶🅷🅸🅹🅺🅻🅼🅽🅾🅿🆀🆁🆂🆃🆄🆅🆆🆇🆈🆉"
+    };
+
+    const alphabet = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ";
+
+    // 2. Transformation Functions
+    const flipText = (str) => {
+        const charMap = {"a":"ɐ","b":"q","c":"ɔ","d":"p","e":"ǝ","f":"ɟ","g":"ƃ","h":"ɥ","i":"ᴉ","j":"ɾ","k":"ʞ","l":"l","m":"ɯ","n":"u","o":"o","p":"d","q":"b","r":"ɹ","s":"s","t":"ʇ","u":"n","v":"ʌ","w":"ʍ","x":"x","y":"ʎ","z":"z"};
+        return str.split('').reverse().map(c => charMap[c] || c).join('');
+    };
+
+    const mirrorText = (str) => {
+        const charMap = {"a":"ɒ","b":"d","c":"ɔ","d":"b","e":"ɘ","f":"Ꮈ","g":"Ꭾ","h":"ʜ","i":"i","j":"ꞁ","k":"ʞ","l":"l","m":"m","n":"n","o":"o","p":"q","q":"p","r":"ɿ","s":"ꙅ","t":"ƚ","u":"υ","v":"v","w":"w","x":"x","y":"ʏ","z":"ƹ"};
+        return str.split('').reverse().map(c => charMap[c] || c).join('');
+    };
+
+    const applyMap = (str, map) => {
+        return str.split('').map(c => {
+            const idx = alphabet.indexOf(c);
+            return idx > -1 ? [...map][idx] : c;
+        }).join('');
+    };
+
+    // 3. All Decoration Templates
+    const decorators = [
+        "✋  [TEXT]  😈🌷", "🐓 ★ 🐤 🎀 [TEXT] 🎀 🐤 ★ 🐓", "👊😎 [TEXT] ★🐙", "💀☆ [TEXT] ☞🐙", 
+        "『[TEXT]』", "【[TEXT]】", " (っ◔◡◔)っ ♥ [TEXT] ♥", "˜”*°•.˜”*°• [TEXT] •°*”˜.•°*”˜", 
+        "[̲̅[TEXT]]", "✴ 🎀 [TEXT] 🎀 ✴", "👣🎯 [TEXT] ✊🍧", "🍔🍓 [TEXT] 🍟🐠",
+        "]|I{•------» [TEXT] «------•}I|[", "💞🎄 [TEXT] 👤♕", "🐊♤ [TEXT] 🐳👺", "🎄🎅 [TEXT] ♨🍩",
+        "🐢 🎀 [TEXT] 🎀 🐢", "🐞 ★ 🐾 🎀 [TEXT] 🎀 🐾 ★ 🐞", "`•.¸¸.•´´¯`••._.• [TEXT] •._.••`¯´´•.¸¸.•`",
+        "§ 🎀 [TEXT] 🎀 §", "✴｡ 🎀 [TEXT] 🎀 ｡✴", "🐳 🎀 [TEXT] 🎀 🐳", "—(••÷ 🎀 [TEXT] 🎀 ÷••(—",
+        "|!¤*'~``~'*¤!| [TEXT] |!¤*'~``~'*¤!|", "♘💔 [TEXT] ♗🐸", "🐲😎 [TEXT] ☢♙", 
+        "¸,ø¤º°`°º¤ø,¸¸,ø¤º° [TEXT] °º¤ø,¸¸,ø¤º°`°º¤ø,¸", "█▇▆▅▄▃▂► [TEXT] ◄▂▃▄▅▆▇█",
+        "♧☹ [TEXT] 💜♝", "💢♖ [TEXT] ♖♙", "ඏ🐚 [TEXT] ♝💚", "🔥💔 [TEXT] 🎉♜", "😈☞ [TEXT] 💲♤",
+        "♔☠ [TEXT] 💚💢", ". 🎀 [TEXT] 🎀 ."
+    ];
+
+    function render() {
+        const val = input.value || "FTGM HACKS";
+        outputList.innerHTML = '';
+        
+        // Add All Mapped Styles
+        Object.keys(maps).forEach(k => addRow(applyMap(val, maps[k])));
+
+        // Add Logic Styles
+        addRow(flipText(val));
+        addRow(mirrorText(val));
+        addRow(val.split('').join('̶') + '̶'); // Strike through
+        addRow(val.split('').join('̴') + '̴'); // Tilde strike
+        addRow(val.split('').join('̲') + '̲'); // Underline
+        addRow(val.split('').join('̾') + '̾'); // Messy top
+        addRow(val.split('').map(c => c + '҉').join('')); // Glitch/Fire
+
+        // Add All Decorators
+        decorators.forEach(temp => addRow(temp.replace("[TEXT]", val)));
+    }
+
+    function addRow(text) {
+        const row = document.createElement('div');
+        row.className = 'font-row';
+        row.innerHTML = `<input type="text" readonly value="${text}"><button class="copy-btn">COPY</button>`;
+        row.querySelector('.copy-btn').onclick = () => {
+            const el = row.querySelector('input');
+            el.select();
+            document.execCommand('copy');
+            alert("Copied Successfully!"); // Classic Alert
+        };
+        outputList.appendChild(row);
+    }
+
+    input.oninput = render;
+    window.onload = render;
+</script>
+</body>
+</html>
